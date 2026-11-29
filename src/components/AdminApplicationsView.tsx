@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowDownUp,
+  Award,
+  Briefcase,
   CheckSquare,
   ChevronLeft,
   ChevronRight,
@@ -108,6 +110,10 @@ export function AdminApplicationsView({
   const [noticePeriod, setNoticePeriod] = useState('all');
   const [skill, setSkill] = useState('all');
   const [sscBoard, setSscBoard] = useState('all');
+  const [minJobsCount, setMinJobsCount] = useState('');
+  const [hasAchievement, setHasAchievement] = useState('all');
+  const [achievementType, setAchievementType] = useState('all');
+  const [responsibilityTag, setResponsibilityTag] = useState('all');
 
   const [sortBy, setSortBy] = useState('meritScore');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
@@ -149,6 +155,10 @@ export function AdminApplicationsView({
         minAge,
         maxAge,
         maxExpectedSalary,
+        minJobsCount,
+        hasAchievement,
+        achievementType,
+        responsibilityTag,
         sortBy,
         sortOrder,
       });
@@ -180,6 +190,10 @@ export function AdminApplicationsView({
     minAge,
     maxAge,
     maxExpectedSalary,
+    minJobsCount,
+    hasAchievement,
+    achievementType,
+    responsibilityTag,
     sortBy,
     sortOrder,
   ]);
@@ -266,6 +280,10 @@ export function AdminApplicationsView({
     setNoticePeriod('all');
     setSkill('all');
     setSscBoard('all');
+    setMinJobsCount('');
+    setHasAchievement('all');
+    setAchievementType('all');
+    setResponsibilityTag('all');
     setSortBy('meritScore');
     setSortOrder('desc');
   };
@@ -365,6 +383,9 @@ export function AdminApplicationsView({
       'Master CGPA',
       'Skills',
       'Experience Years',
+      'Jobs Count',
+      'Achievements Count',
+      'Work Experience & Achievements Summary',
       'Expected Salary',
       'Notice Period',
       'Contact',
@@ -373,8 +394,18 @@ export function AdminApplicationsView({
       'Applied At',
     ];
     const escape = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const rows = applications.map((a) =>
-      [
+    const rows = applications.map((a) => {
+      const workExps = a.workExperiences || [];
+      const achCount = workExps.filter((w) => w.hasAchievement).length;
+      const expSummary = workExps
+        .map(
+          (w, i) =>
+            `#${i + 1} ${w.designation} @ ${w.organization} (${w.durationYears}y)${
+              w.hasAchievement ? ` [Achievement: ${w.achievementType || ''} - ${w.achievementDetails || ''}]` : ''
+            }`
+        )
+        .join(' | ');
+      return [
         a.trackingId,
         calcMeritIndex(a),
         a.circularTitle,
@@ -395,6 +426,9 @@ export function AdminApplicationsView({
         a.masterCgpa ?? '',
         (a.skills || []).join('; '),
         a.experienceYears,
+        workExps.length,
+        achCount,
+        expSummary,
         a.expectedSalary ?? '',
         a.noticePeriod,
         a.contactNumber,
@@ -403,8 +437,8 @@ export function AdminApplicationsView({
         a.createdAt,
       ]
         .map(escape)
-        .join(',')
-    );
+        .join(',');
+    });
     const csv = [headers.map(escape).join(','), ...rows].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -576,6 +610,17 @@ export function AdminApplicationsView({
             className="px-2.5 py-1 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium"
           >
             Immediate Joiners
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setHasAchievement('yes');
+              setSortBy('achievementsCount');
+              setSortOrder('desc');
+            }}
+            className="px-2.5 py-1 rounded-md border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 font-medium"
+          >
+            With Special Achievements
           </button>
         </div>
 
@@ -872,6 +917,68 @@ export function AdminApplicationsView({
                     </select>
                   </div>
                 </div>
+
+                <div>
+                  <label className="block text-[11px] text-slate-600 mb-1">Previous Jobs Count</label>
+                  <select
+                    value={minJobsCount}
+                    onChange={(e) => setMinJobsCount(e.target.value)}
+                    className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md"
+                  >
+                    <option value="">Any Jobs</option>
+                    <option value="1">1+ Jobs</option>
+                    <option value="2">2+ Jobs</option>
+                    <option value="3">3+ Jobs</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] text-slate-600 mb-1">Special Achievement</label>
+                  <select
+                    value={hasAchievement}
+                    onChange={(e) => setHasAchievement(e.target.value)}
+                    className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md"
+                  >
+                    <option value="all">Any</option>
+                    <option value="yes">With Achievement Only</option>
+                    <option value="no">Without Achievement</option>
+                  </select>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] text-slate-600 mb-1">Achievement Category</label>
+                  <select
+                    value={achievementType}
+                    onChange={(e) => {
+                      setAchievementType(e.target.value);
+                      if (e.target.value !== 'all') setHasAchievement('yes');
+                    }}
+                    className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md"
+                  >
+                    <option value="all">All Achievement Types</option>
+                    {masterData.defaultAchievementTypes.map((a) => (
+                      <option key={a} value={a}>
+                        {a}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] text-slate-600 mb-1">Job Responsibility Area</label>
+                  <select
+                    value={responsibilityTag}
+                    onChange={(e) => setResponsibilityTag(e.target.value)}
+                    className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md"
+                  >
+                    <option value="all">All Responsibility Areas</option>
+                    {masterData.defaultResponsibilityTags.map((r) => (
+                      <option key={r} value={r}>
+                        {r}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
             </div>
 
@@ -885,6 +992,8 @@ export function AdminApplicationsView({
                   className="px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md font-medium"
                 >
                   <option value="meritScore">Academic Merit Index (SSC+HSC+CGPA+Exp)</option>
+                  <option value="achievementsCount">Special Achievements Count</option>
+                  <option value="jobsCount">Previous Jobs Count</option>
                   <option value="bachelorCgpa">Bachelor CGPA</option>
                   <option value="masterCgpa">Master CGPA</option>
                   <option value="sscGpa">SSC GPA</option>
@@ -1098,6 +1207,20 @@ export function AdminApplicationsView({
                         </div>
                         <div className="font-mono-tabular text-[11px] text-slate-500">
                           {app.expectedSalary ? `${app.expectedSalary.toLocaleString()} BDT` : 'Salary N/A'}
+                          {(app.workExperiences?.length || 0) > 0 && (
+                            <>
+                              {' · '}
+                              <span>{app.workExperiences.length} jobs</span>
+                            </>
+                          )}
+                          {(app.workExperiences || []).some((w) => w.hasAchievement) && (
+                            <>
+                              {' · '}
+                              <span className="text-amber-700 font-semibold">
+                                {(app.workExperiences || []).filter((w) => w.hasAchievement).length} achv
+                              </span>
+                            </>
+                          )}
                         </div>
                       </td>
                       <td className="py-3 px-2.5 whitespace-nowrap">
@@ -1397,6 +1520,68 @@ export function AdminApplicationsView({
                   <span className="text-slate-500 block">Permanent Address</span>
                   <span className="text-slate-800">{selectedApp.permanentAddress}</span>
                 </div>
+              </div>
+
+              {/* Work Experiences, Responsibilities & Achievements */}
+              <div className="border-t border-slate-200 pt-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 font-bold text-slate-900 text-xs">
+                    <Briefcase className="w-4 h-4 text-[#00897B]" />
+                    <span>
+                      Work Experiences & Achievements ({selectedApp.workExperiences?.length || 0})
+                    </span>
+                  </div>
+                  <span className="font-mono-tabular text-[11px] text-slate-500">
+                    Total: {selectedApp.experienceYears ?? 0} yrs
+                  </span>
+                </div>
+
+                {!selectedApp.workExperiences || selectedApp.workExperiences.length === 0 ? (
+                  <p className="text-xs text-slate-500">No detailed job history entries submitted.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {selectedApp.workExperiences.map((we, idx) => (
+                      <div
+                        key={we.id || idx}
+                        className="p-3.5 rounded-md border border-slate-200 bg-slate-50/60 space-y-2"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="font-semibold text-slate-900">
+                            {idx + 1}. {we.designation} — {we.organization}
+                          </div>
+                          <span className="font-mono-tabular text-[11px] text-slate-500">
+                            {we.durationYears} yrs
+                            {we.startDate &&
+                              ` (${we.startDate} – ${we.currentlyWorking ? 'Present' : we.endDate || 'N/A'})`}
+                          </span>
+                        </div>
+                        {we.responsibilityTags && we.responsibilityTags.length > 0 && (
+                          <div className="text-[11px] text-slate-600">
+                            <span className="font-medium text-slate-700">Areas: </span>
+                            {we.responsibilityTags.join(' · ')}
+                          </div>
+                        )}
+                        {we.responsibilities && (
+                          <p className="text-xs text-slate-700 leading-relaxed">
+                            <span className="font-medium text-slate-800">Responsibilities: </span>
+                            {we.responsibilities}
+                          </p>
+                        )}
+                        {we.hasAchievement && (
+                          <div className="p-2.5 rounded bg-amber-50 border border-amber-200 text-amber-900 space-y-0.5">
+                            <div className="flex items-center gap-1.5 font-semibold text-[11px]">
+                              <Award className="w-3.5 h-3.5 text-amber-700" />
+                              <span>Achievement: {we.achievementType || 'Special Recognition'}</span>
+                            </div>
+                            {we.achievementDetails && (
+                              <p className="text-[11px] text-amber-800">{we.achievementDetails}</p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>

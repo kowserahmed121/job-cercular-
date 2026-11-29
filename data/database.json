@@ -45,6 +45,27 @@
         "Software / Web Development",
         "Academic Administration"
       ],
+      "achievementTypeOptions": [
+        "Best Performer / Teacher Award",
+        "Promotion / Fast-Track Growth",
+        "Performance Bonus / Incentive",
+        "Student Result / Merit Milestone",
+        "Curriculum / System Innovation",
+        "Research / Publication Award",
+        "Certificate of Excellence",
+        "Other Special Recognition"
+      ],
+      "responsibilityTagOptions": [
+        "Classroom Teaching & Mentoring",
+        "Curriculum & Lesson Planning",
+        "Academic Administration",
+        "Exam & Assessment Management",
+        "Team Leadership & Supervision",
+        "Software / IT Systems Operations",
+        "Student Counseling & Tarbiyah",
+        "Parent / Stakeholder Coordination"
+      ],
+      "enableDetailedExperience": true,
       "posts": [
         {
           "id": "post-principal",
@@ -125,8 +146,8 @@
           "minBachelorCgpa": 2.75
         }
       ],
-      "createdAt": "2026-11-29T06:45:17.564Z",
-      "updatedAt": "2026-11-29T06:45:17.564Z"
+      "createdAt": "2026-11-29T09:01:13.703Z",
+      "updatedAt": "2026-11-29T09:01:13.703Z"
     },
     {
       "id": "circ-2026-winter",
@@ -167,6 +188,27 @@
         "Software / Web Development",
         "Academic Administration"
       ],
+      "achievementTypeOptions": [
+        "Best Performer / Teacher Award",
+        "Promotion / Fast-Track Growth",
+        "Performance Bonus / Incentive",
+        "Student Result / Merit Milestone",
+        "Curriculum / System Innovation",
+        "Research / Publication Award",
+        "Certificate of Excellence",
+        "Other Special Recognition"
+      ],
+      "responsibilityTagOptions": [
+        "Classroom Teaching & Mentoring",
+        "Curriculum & Lesson Planning",
+        "Academic Administration",
+        "Exam & Assessment Management",
+        "Team Leadership & Supervision",
+        "Software / IT Systems Operations",
+        "Student Counseling & Tarbiyah",
+        "Parent / Stakeholder Coordination"
+      ],
+      "enableDetailedExperience": true,
       "posts": [
         {
           "id": "post-principal-nov",
@@ -187,8 +229,8 @@
           "minBachelorCgpa": 3
         }
       ],
-      "createdAt": "2026-11-29T06:45:17.564Z",
-      "updatedAt": "2026-11-29T06:45:17.564Z"
+      "createdAt": "2026-11-29T09:01:13.703Z",
+      "updatedAt": "2026-11-29T09:01:13.703Z"
     }
   ],
   "masterData": {
@@ -232,6 +274,26 @@
       "Classroom Management",
       "Software / Web Development",
       "Academic Administration"
+    ],
+    "defaultAchievementTypes": [
+      "Best Performer / Teacher Award",
+      "Promotion / Fast-Track Growth",
+      "Performance Bonus / Incentive",
+      "Student Result / Merit Milestone",
+      "Curriculum / System Innovation",
+      "Research / Publication Award",
+      "Certificate of Excellence",
+      "Other Special Recognition"
+    ],
+    "defaultResponsibilityTags": [
+      "Classroom Teaching & Mentoring",
+      "Curriculum & Lesson Planning",
+      "Academic Administration",
+      "Exam & Assessment Management",
+      "Team Leadership & Supervision",
+      "Software / IT Systems Operations",
+      "Student Counseling & Tarbiyah",
+      "Parent / Stakeholder Coordination"
     ],
     "educationBoards": [
       "Dhaka",
@@ -3160,6 +3222,43 @@
       ],
       "experience": "2 years",
       "experienceYears": 2.5,
+      "workExperiences": [
+        {
+          "id": "exp-seed-1a",
+          "organization": "Cumilla Victoria Collegiate School",
+          "designation": "Lecturer in English",
+          "durationYears": 1.5,
+          "startDate": "2024-05",
+          "endDate": "",
+          "currentlyWorking": true,
+          "responsibilityTags": [
+            "Classroom Teaching & Mentoring",
+            "Curriculum & Lesson Planning",
+            "Exam & Assessment Management"
+          ],
+          "responsibilities": "Conducted HSC & O-Level English literature/grammar classes and designed weekly speaking labs.",
+          "hasAchievement": true,
+          "achievementType": "Best Performer / Teacher Award",
+          "achievementDetails": "Awarded Best English Faculty 2025 for achieving 98% A/A+ in board English."
+        },
+        {
+          "id": "exp-seed-1b",
+          "organization": "Mentors Education, Cumilla",
+          "designation": "IELTS & Spoken English Instructor",
+          "durationYears": 1,
+          "startDate": "2023-03",
+          "endDate": "2024-04",
+          "currentlyWorking": false,
+          "responsibilityTags": [
+            "Classroom Teaching & Mentoring",
+            "Student Counseling & Tarbiyah"
+          ],
+          "responsibilities": "Taught IELTS Academic modules and evaluated mock writing scripts.",
+          "hasAchievement": false,
+          "achievementType": "",
+          "achievementDetails": ""
+        }
+      ],
       "expectedSalary": 34000,
       "noticePeriod": "1 Month",
       "contactNumber": "01711223344",
@@ -3235,6 +3334,25 @@
       ],
       "experience": "2 years",
       "experienceYears": 2,
+      "workExperiences": [
+        {
+          "id": "exp-seed-2a",
+          "organization": "Dhaka EdTech Systems Ltd.",
+          "designation": "Junior Systems & Web Engineer",
+          "durationYears": 2,
+          "startDate": "2024-10",
+          "endDate": "",
+          "currentlyWorking": true,
+          "responsibilityTags": [
+            "Software / IT Systems Operations",
+            "Team Leadership & Supervision"
+          ],
+          "responsibilities": "Maintained school ERP portals, attendance APIs, and exam result automation.",
+          "hasAchievement": true,
+          "achievementType": "Curriculum / System Innovation",
+          "achievementDetails": "Built automated attendance & grading sync that reduced admin processing time by 60%."
+        }
+      ],
       "expectedSalary": 38000,
       "noticePeriod": "15 Days",
       "contactNumber": "01819334455",
@@ -3317,6 +3435,44 @@
       ],
       "experience": "3 years or more",
       "experienceYears": 7,
+      "workExperiences": [
+        {
+          "id": "exp-seed-3a",
+          "organization": "Darul Hikmah Islamic Academy, Feni",
+          "designation": "Principal",
+          "durationYears": 4,
+          "startDate": "2022-01",
+          "endDate": "",
+          "currentlyWorking": true,
+          "responsibilityTags": [
+            "Academic Administration",
+            "Team Leadership & Supervision",
+            "Parent / Stakeholder Coordination"
+          ],
+          "responsibilities": "Managed 28 teachers, annual academic calendar, board exam supervision, and parent relations.",
+          "hasAchievement": true,
+          "achievementType": "Certificate of Excellence",
+          "achievementDetails": "Led campus to 100% Dakhil & Alim pass rate for 3 consecutive years."
+        },
+        {
+          "id": "exp-seed-3b",
+          "organization": "Al-Falah Model Madrasah",
+          "designation": "Vice Principal & Senior Muhaddith",
+          "durationYears": 3,
+          "startDate": "2018-11",
+          "endDate": "2021-12",
+          "currentlyWorking": false,
+          "responsibilityTags": [
+            "Classroom Teaching & Mentoring",
+            "Academic Administration",
+            "Student Counseling & Tarbiyah"
+          ],
+          "responsibilities": "Taught Hadith & Arabic Literature and coordinated teacher training.",
+          "hasAchievement": true,
+          "achievementType": "Promotion / Fast-Track Growth",
+          "achievementDetails": "Promoted from Senior Lecturer to Vice Principal within 18 months."
+        }
+      ],
       "expectedSalary": 58000,
       "noticePeriod": "1 Month",
       "contactNumber": "01911445566",
@@ -3386,6 +3542,26 @@
       ],
       "experience": "3 years or more",
       "experienceYears": 3.5,
+      "workExperiences": [
+        {
+          "id": "exp-seed-4a",
+          "organization": "Chattogram Grammar & English Academy",
+          "designation": "Senior English Teacher",
+          "durationYears": 3.5,
+          "startDate": "2023-05",
+          "endDate": "",
+          "currentlyWorking": true,
+          "responsibilityTags": [
+            "Classroom Teaching & Mentoring",
+            "Curriculum & Lesson Planning",
+            "Exam & Assessment Management"
+          ],
+          "responsibilities": "Taught O-Level English Language & Literature and prepared creative assessment rubrics.",
+          "hasAchievement": true,
+          "achievementType": "Student Result / Merit Milestone",
+          "achievementDetails": "42 students achieved A* / A in Cambridge O-Level English."
+        }
+      ],
       "expectedSalary": 32000,
       "noticePeriod": "Immediate",
       "contactNumber": "01611556677",
@@ -3467,6 +3643,25 @@
       ],
       "experience": "1 year",
       "experienceYears": 1.5,
+      "workExperiences": [
+        {
+          "id": "exp-seed-5a",
+          "organization": "Jamia Nuria Tahfizul Quran, Cumilla",
+          "designation": "Hifz & Arabic Teacher",
+          "durationYears": 1.5,
+          "startDate": "2025-04",
+          "endDate": "",
+          "currentlyWorking": true,
+          "responsibilityTags": [
+            "Classroom Teaching & Mentoring",
+            "Student Counseling & Tarbiyah"
+          ],
+          "responsibilities": "Guided 18 Hifz students on daily sabaq, tajweed correction, and character building.",
+          "hasAchievement": false,
+          "achievementType": "",
+          "achievementDetails": ""
+        }
+      ],
       "expectedSalary": 22000,
       "noticePeriod": "Immediate",
       "contactNumber": "01511667788",

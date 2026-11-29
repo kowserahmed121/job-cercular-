@@ -62,6 +62,28 @@ export const DEFAULT_SKILL_OPTIONS: string[] = [
   'Academic Administration',
 ];
 
+export const DEFAULT_ACHIEVEMENT_TYPES: string[] = [
+  'Best Performer / Teacher Award',
+  'Promotion / Fast-Track Growth',
+  'Performance Bonus / Incentive',
+  'Student Result / Merit Milestone',
+  'Curriculum / System Innovation',
+  'Research / Publication Award',
+  'Certificate of Excellence',
+  'Other Special Recognition',
+];
+
+export const DEFAULT_RESPONSIBILITY_TAGS: string[] = [
+  'Classroom Teaching & Mentoring',
+  'Curriculum & Lesson Planning',
+  'Academic Administration',
+  'Exam & Assessment Management',
+  'Team Leadership & Supervision',
+  'Software / IT Systems Operations',
+  'Student Counseling & Tarbiyah',
+  'Parent / Stakeholder Coordination',
+];
+
 export const BANGLADESH_DISTRICTS: string[] = [
   'Bagerhat', 'Bandarban', 'Barguna', 'Barishal', 'Bhola', 'Bogura', 'Brahmanbaria',
   'Chandpur', 'Chapainawabganj', 'Chattogram', 'Chuadanga', "Cox's Bazar", 'Cumilla',

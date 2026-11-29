@@ -11,9 +11,11 @@ import type {
 import {
   BANGLADESH_DISTRICTS,
   BANGLADESH_EDUCATION_BOARDS,
+  DEFAULT_ACHIEVEMENT_TYPES,
   DEFAULT_BRANCHES,
   DEFAULT_EXPERIENCE_OPTIONS,
   DEFAULT_JOB_CATEGORIES,
+  DEFAULT_RESPONSIBILITY_TAGS,
   DEFAULT_SKILL_OPTIONS,
   DEFAULT_UNIVERSITY_BOARD_OPTIONS,
   INITIAL_INSTITUTIONS,
@@ -75,6 +77,9 @@ function createInitialData(): DatabaseSchema {
     experienceOptions: [...DEFAULT_EXPERIENCE_OPTIONS],
     jobCategories: [...DEFAULT_JOB_CATEGORIES],
     skillOptions: [...DEFAULT_SKILL_OPTIONS],
+    achievementTypeOptions: [...DEFAULT_ACHIEVEMENT_TYPES],
+    responsibilityTagOptions: [...DEFAULT_RESPONSIBILITY_TAGS],
+    enableDetailedExperience: true,
     posts: [
       {
         id: 'post-principal',
@@ -173,6 +178,9 @@ function createInitialData(): DatabaseSchema {
     experienceOptions: [...DEFAULT_EXPERIENCE_OPTIONS],
     jobCategories: ['Madrasatus Sunnah'],
     skillOptions: [...DEFAULT_SKILL_OPTIONS],
+    achievementTypeOptions: [...DEFAULT_ACHIEVEMENT_TYPES],
+    responsibilityTagOptions: [...DEFAULT_RESPONSIBILITY_TAGS],
+    enableDetailedExperience: true,
     posts: [
       {
         id: 'post-principal-nov',
@@ -226,6 +234,36 @@ function createInitialData(): DatabaseSchema {
       skills: ['English Fluency / IELTS', 'B.Ed / M.Ed Certified', 'Classroom Management', 'Computer & MS Office'],
       experience: '2 years',
       experienceYears: 2.5,
+      workExperiences: [
+        {
+          id: 'exp-seed-1a',
+          organization: 'Cumilla Victoria Collegiate School',
+          designation: 'Lecturer in English',
+          durationYears: 1.5,
+          startDate: '2024-05',
+          endDate: '',
+          currentlyWorking: true,
+          responsibilityTags: ['Classroom Teaching & Mentoring', 'Curriculum & Lesson Planning', 'Exam & Assessment Management'],
+          responsibilities: 'Conducted HSC & O-Level English literature/grammar classes and designed weekly speaking labs.',
+          hasAchievement: true,
+          achievementType: 'Best Performer / Teacher Award',
+          achievementDetails: 'Awarded Best English Faculty 2025 for achieving 98% A/A+ in board English.',
+        },
+        {
+          id: 'exp-seed-1b',
+          organization: 'Mentors Education, Cumilla',
+          designation: 'IELTS & Spoken English Instructor',
+          durationYears: 1.0,
+          startDate: '2023-03',
+          endDate: '2024-04',
+          currentlyWorking: false,
+          responsibilityTags: ['Classroom Teaching & Mentoring', 'Student Counseling & Tarbiyah'],
+          responsibilities: 'Taught IELTS Academic modules and evaluated mock writing scripts.',
+          hasAchievement: false,
+          achievementType: '',
+          achievementDetails: '',
+        },
+      ],
       expectedSalary: 34000,
       noticePeriod: '1 Month',
       contactNumber: '01711223344',
@@ -283,6 +321,22 @@ function createInitialData(): DatabaseSchema {
       skills: ['Software / Web Development', 'Computer & MS Office', 'English Fluency / IELTS'],
       experience: '2 years',
       experienceYears: 2.0,
+      workExperiences: [
+        {
+          id: 'exp-seed-2a',
+          organization: 'Dhaka EdTech Systems Ltd.',
+          designation: 'Junior Systems & Web Engineer',
+          durationYears: 2.0,
+          startDate: '2024-10',
+          endDate: '',
+          currentlyWorking: true,
+          responsibilityTags: ['Software / IT Systems Operations', 'Team Leadership & Supervision'],
+          responsibilities: 'Maintained school ERP portals, attendance APIs, and exam result automation.',
+          hasAchievement: true,
+          achievementType: 'Curriculum / System Innovation',
+          achievementDetails: 'Built automated attendance & grading sync that reduced admin processing time by 60%.',
+        },
+      ],
       expectedSalary: 38000,
       noticePeriod: '15 Days',
       contactNumber: '01819334455',
@@ -346,6 +400,36 @@ function createInitialData(): DatabaseSchema {
       skills: ['Arabic Fluency', 'Academic Administration', 'Classroom Management', 'Computer & MS Office'],
       experience: '3 years or more',
       experienceYears: 7.0,
+      workExperiences: [
+        {
+          id: 'exp-seed-3a',
+          organization: 'Darul Hikmah Islamic Academy, Feni',
+          designation: 'Principal',
+          durationYears: 4.0,
+          startDate: '2022-01',
+          endDate: '',
+          currentlyWorking: true,
+          responsibilityTags: ['Academic Administration', 'Team Leadership & Supervision', 'Parent / Stakeholder Coordination'],
+          responsibilities: 'Managed 28 teachers, annual academic calendar, board exam supervision, and parent relations.',
+          hasAchievement: true,
+          achievementType: 'Certificate of Excellence',
+          achievementDetails: 'Led campus to 100% Dakhil & Alim pass rate for 3 consecutive years.',
+        },
+        {
+          id: 'exp-seed-3b',
+          organization: 'Al-Falah Model Madrasah',
+          designation: 'Vice Principal & Senior Muhaddith',
+          durationYears: 3.0,
+          startDate: '2018-11',
+          endDate: '2021-12',
+          currentlyWorking: false,
+          responsibilityTags: ['Classroom Teaching & Mentoring', 'Academic Administration', 'Student Counseling & Tarbiyah'],
+          responsibilities: 'Taught Hadith & Arabic Literature and coordinated teacher training.',
+          hasAchievement: true,
+          achievementType: 'Promotion / Fast-Track Growth',
+          achievementDetails: 'Promoted from Senior Lecturer to Vice Principal within 18 months.',
+        },
+      ],
       expectedSalary: 58000,
       noticePeriod: '1 Month',
       contactNumber: '01911445566',
@@ -397,6 +481,22 @@ function createInitialData(): DatabaseSchema {
       skills: ['English Fluency / IELTS', 'Classroom Management', 'B.Ed / M.Ed Certified'],
       experience: '3 years or more',
       experienceYears: 3.5,
+      workExperiences: [
+        {
+          id: 'exp-seed-4a',
+          organization: 'Chattogram Grammar & English Academy',
+          designation: 'Senior English Teacher',
+          durationYears: 3.5,
+          startDate: '2023-05',
+          endDate: '',
+          currentlyWorking: true,
+          responsibilityTags: ['Classroom Teaching & Mentoring', 'Curriculum & Lesson Planning', 'Exam & Assessment Management'],
+          responsibilities: 'Taught O-Level English Language & Literature and prepared creative assessment rubrics.',
+          hasAchievement: true,
+          achievementType: 'Student Result / Merit Milestone',
+          achievementDetails: '42 students achieved A* / A in Cambridge O-Level English.',
+        },
+      ],
       expectedSalary: 32000,
       noticePeriod: 'Immediate',
       contactNumber: '01611556677',
@@ -460,6 +560,22 @@ function createInitialData(): DatabaseSchema {
       skills: ['Hifzul Quran', 'Arabic Fluency', 'Classroom Management'],
       experience: '1 year',
       experienceYears: 1.5,
+      workExperiences: [
+        {
+          id: 'exp-seed-5a',
+          organization: 'Jamia Nuria Tahfizul Quran, Cumilla',
+          designation: 'Hifz & Arabic Teacher',
+          durationYears: 1.5,
+          startDate: '2025-04',
+          endDate: '',
+          currentlyWorking: true,
+          responsibilityTags: ['Classroom Teaching & Mentoring', 'Student Counseling & Tarbiyah'],
+          responsibilities: 'Guided 18 Hifz students on daily sabaq, tajweed correction, and character building.',
+          hasAchievement: false,
+          achievementType: '',
+          achievementDetails: '',
+        },
+      ],
       expectedSalary: 22000,
       noticePeriod: 'Immediate',
       contactNumber: '01511667788',
@@ -493,6 +609,8 @@ function createInitialData(): DatabaseSchema {
       defaultExperienceOptions: [...DEFAULT_EXPERIENCE_OPTIONS],
       defaultJobCategories: [...DEFAULT_JOB_CATEGORIES],
       defaultSkillOptions: [...DEFAULT_SKILL_OPTIONS],
+      defaultAchievementTypes: [...DEFAULT_ACHIEVEMENT_TYPES],
+      defaultResponsibilityTags: [...DEFAULT_RESPONSIBILITY_TAGS],
       educationBoards: [...BANGLADESH_EDUCATION_BOARDS],
       districts: [...BANGLADESH_DISTRICTS],
       institutions: INITIAL_INSTITUTIONS,
@@ -506,9 +624,18 @@ function normalizeDb(db: DatabaseSchema): DatabaseSchema {
   db.masterData = {
     ...db.masterData,
     defaultSkillOptions: db.masterData.defaultSkillOptions || [...DEFAULT_SKILL_OPTIONS],
+    defaultAchievementTypes: db.masterData.defaultAchievementTypes || [...DEFAULT_ACHIEVEMENT_TYPES],
+    defaultResponsibilityTags:
+      db.masterData.defaultResponsibilityTags || [...DEFAULT_RESPONSIBILITY_TAGS],
     educationBoards: db.masterData.educationBoards || [...BANGLADESH_EDUCATION_BOARDS],
     districts: db.masterData.districts || [...BANGLADESH_DISTRICTS],
   };
+  db.circulars = db.circulars.map((c) => ({
+    ...c,
+    achievementTypeOptions: c.achievementTypeOptions || [...DEFAULT_ACHIEVEMENT_TYPES],
+    responsibilityTagOptions: c.responsibilityTagOptions || [...DEFAULT_RESPONSIBILITY_TAGS],
+    enableDetailedExperience: c.enableDetailedExperience !== false,
+  }));
   db.applications = db.applications.map((app) => ({
     ...app,
     homeDistrict: app.homeDistrict || '',
@@ -520,6 +647,7 @@ function normalizeDb(db: DatabaseSchema): DatabaseSchema {
     masterPassingYear: app.masterPassingYear || '',
     skills: Array.isArray(app.skills) ? app.skills : [],
     experienceYears: app.experienceYears ?? 0,
+    workExperiences: Array.isArray(app.workExperiences) ? app.workExperiences : [],
     expectedSalary: app.expectedSalary ?? null,
     noticePeriod: app.noticePeriod || '',
   }));
@@ -585,6 +713,13 @@ export const dbStore = {
       skillOptions: payload.skillOptions?.length
         ? payload.skillOptions
         : [...db.masterData.defaultSkillOptions],
+      achievementTypeOptions: payload.achievementTypeOptions?.length
+        ? payload.achievementTypeOptions
+        : [...db.masterData.defaultAchievementTypes],
+      responsibilityTagOptions: payload.responsibilityTagOptions?.length
+        ? payload.responsibilityTagOptions
+        : [...db.masterData.defaultResponsibilityTags],
+      enableDetailedExperience: payload.enableDetailedExperience !== false,
       posts: payload.posts || [],
       createdAt: now,
       updatedAt: now,
@@ -713,6 +848,10 @@ export const dbStore = {
     minAge?: string;
     maxAge?: string;
     maxExpectedSalary?: string;
+    minJobsCount?: string;
+    hasAchievement?: string;
+    achievementType?: string;
+    responsibilityTag?: string;
     sortBy?: string;
     sortOrder?: 'asc' | 'desc';
   }) {
@@ -745,6 +884,7 @@ export const dbStore = {
     const minAge = num(params.minAge);
     const maxAge = num(params.maxAge);
     const maxSal = num(params.maxExpectedSalary);
+    const minJobs = num(params.minJobsCount);
 
     let filtered = all.filter((app) => {
       if (params.circularId && params.circularId !== 'all' && app.circularId !== params.circularId) {
@@ -833,6 +973,31 @@ export const dbStore = {
         if (maxAge !== null && age > maxAge) return false;
       }
 
+      const workExps = app.workExperiences || [];
+      if (minJobs !== null && workExps.length < minJobs) return false;
+      if (params.hasAchievement === 'yes' && !workExps.some((we) => we.hasAchievement)) {
+        return false;
+      }
+      if (params.hasAchievement === 'no' && workExps.some((we) => we.hasAchievement)) {
+        return false;
+      }
+      if (
+        params.achievementType &&
+        params.achievementType !== 'all' &&
+        !workExps.some(
+          (we) => we.hasAchievement && we.achievementType === params.achievementType
+        )
+      ) {
+        return false;
+      }
+      if (
+        params.responsibilityTag &&
+        params.responsibilityTag !== 'all' &&
+        !workExps.some((we) => (we.responsibilityTags || []).includes(params.responsibilityTag!))
+      ) {
+        return false;
+      }
+
       if (params.search && params.search.trim()) {
         const q = params.search.trim().toLowerCase();
         const hay = [
@@ -851,6 +1016,14 @@ export const dbStore = {
           app.ssc?.board,
           app.hsc?.board,
           ...(app.skills || []),
+          ...workExps.flatMap((we) => [
+            we.organization,
+            we.designation,
+            we.responsibilities,
+            we.achievementType,
+            we.achievementDetails,
+            ...(we.responsibilityTags || []),
+          ]),
         ]
           .join(' ')
           .toLowerCase();
@@ -882,6 +1055,14 @@ export const dbStore = {
           break;
         case 'experienceYears':
           cmp = (a.experienceYears ?? 0) - (b.experienceYears ?? 0);
+          break;
+        case 'achievementsCount':
+          cmp =
+            (a.workExperiences || []).filter((w) => w.hasAchievement).length -
+            (b.workExperiences || []).filter((w) => w.hasAchievement).length;
+          break;
+        case 'jobsCount':
+          cmp = (a.workExperiences || []).length - (b.workExperiences || []).length;
           break;
         case 'expectedSalary':
           cmp = (a.expectedSalary ?? 9999999) - (b.expectedSalary ?? 9999999);

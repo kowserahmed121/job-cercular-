@@ -84,6 +84,9 @@ export function AdminCircularSetupView({
       universityBoardOptions: [...masterData.defaultUniversityBoardOptions],
       experienceOptions: [...masterData.defaultExperienceOptions],
       jobCategories: [...masterData.defaultJobCategories],
+      achievementTypeOptions: [...masterData.defaultAchievementTypes],
+      responsibilityTagOptions: [...masterData.defaultResponsibilityTags],
+      enableDetailedExperience: true,
       posts: [],
     });
     await onRefresh();
@@ -121,6 +124,9 @@ export function AdminCircularSetupView({
         universityBoardOptions: draft.universityBoardOptions.filter((x) => x.trim()),
         experienceOptions: draft.experienceOptions.filter((x) => x.trim()),
         jobCategories: draft.jobCategories.filter((x) => x.trim()),
+        achievementTypeOptions: (draft.achievementTypeOptions || []).filter((x) => x.trim()),
+        responsibilityTagOptions: (draft.responsibilityTagOptions || []).filter((x) => x.trim()),
+        enableDetailedExperience: draft.enableDetailedExperience !== false,
       });
       await onRefresh();
       setSaveMessage('Circular settings saved to backend.');
@@ -129,36 +135,33 @@ export function AdminCircularSetupView({
     }
   };
 
-  const updateListItem = (
-    key: 'universityBoardOptions' | 'experienceOptions' | 'jobCategories',
-    idx: number,
-    val: string
-  ) => {
+  type EditableListKey =
+    | 'universityBoardOptions'
+    | 'experienceOptions'
+    | 'jobCategories'
+    | 'achievementTypeOptions'
+    | 'responsibilityTagOptions';
+
+  const updateListItem = (key: EditableListKey, idx: number, val: string) => {
     if (!draft) return;
-    const copy = [...draft[key]];
+    const copy = [...(draft[key] || [])];
     copy[idx] = val;
     setDraft({ ...draft, [key]: copy });
   };
 
-  const removeListItem = (
-    key: 'universityBoardOptions' | 'experienceOptions' | 'jobCategories',
-    idx: number
-  ) => {
+  const removeListItem = (key: EditableListKey, idx: number) => {
     if (!draft) return;
     setDraft({
       ...draft,
-      [key]: draft[key].filter((_, i) => i !== idx),
+      [key]: (draft[key] || []).filter((_, i) => i !== idx),
     });
   };
 
-  const addListItem = (
-    key: 'universityBoardOptions' | 'experienceOptions' | 'jobCategories',
-    placeholder: string
-  ) => {
+  const addListItem = (key: EditableListKey, placeholder: string) => {
     if (!draft) return;
     setDraft({
       ...draft,
-      [key]: [...draft[key], placeholder],
+      [key]: [...(draft[key] || []), placeholder],
     });
   };
 
@@ -577,6 +580,113 @@ export function AdminCircularSetupView({
                   Add option
                 </button>
               </div>
+            </div>
+
+            {/* Detailed Multi-Experience & Achievements Options */}
+            <div className="pt-4 border-t border-slate-100 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-xs font-bold text-slate-800">
+                    Detailed Multi-Experience, Responsibilities & Achievements Setup
+                  </h3>
+                  <p className="text-[11px] text-slate-500">
+                    Customize achievement categories and responsibility tags shown when candidates add Job Experience #1, #2, etc.
+                  </p>
+                </div>
+                <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={draft.enableDetailedExperience !== false}
+                    onChange={(e) =>
+                      setDraft({ ...draft, enableDetailedExperience: e.target.checked })
+                    }
+                    className="rounded border-slate-300 text-[#00897B]"
+                  />
+                  Enable Multi-Job Experience Builder in Form
+                </label>
+              </div>
+
+              {draft.enableDetailedExperience !== false && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Achievement Categories */}
+                  <div className="space-y-2">
+                    <label className="block text-xs font-bold text-slate-800">
+                      Achievement / Special Recognition Categories
+                    </label>
+                    {(draft.achievementTypeOptions || masterData.defaultAchievementTypes).map(
+                      (opt, idx) => (
+                        <div key={idx} className="flex items-stretch">
+                          <input
+                            type="text"
+                            value={opt}
+                            onChange={(e) =>
+                              updateListItem('achievementTypeOptions', idx, e.target.value)
+                            }
+                            className="flex-1 px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-l-md focus:outline-none focus:border-[#00897B]"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => removeListItem('achievementTypeOptions', idx)}
+                            className="px-3 bg-[#DC2626] hover:bg-red-700 text-white rounded-r-md flex items-center justify-center transition-colors"
+                            title="Remove achievement category"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
+                        </div>
+                      )
+                    )}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        addListItem('achievementTypeOptions', 'Special Recognition / Award')
+                      }
+                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#16A34A] border border-[#16A34A] hover:bg-emerald-50 rounded-md transition-colors"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      Add achievement type
+                    </button>
+                  </div>
+
+                  {/* Responsibility Tags */}
+                  <div className="space-y-2">
+                    <label className="block text-xs font-bold text-slate-800">
+                      Responsibility Area Tags (for Smart HR Filtering)
+                    </label>
+                    {(draft.responsibilityTagOptions || masterData.defaultResponsibilityTags).map(
+                      (opt, idx) => (
+                        <div key={idx} className="flex items-stretch">
+                          <input
+                            type="text"
+                            value={opt}
+                            onChange={(e) =>
+                              updateListItem('responsibilityTagOptions', idx, e.target.value)
+                            }
+                            className="flex-1 px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-l-md focus:outline-none focus:border-[#00897B]"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => removeListItem('responsibilityTagOptions', idx)}
+                            className="px-3 bg-[#DC2626] hover:bg-red-700 text-white rounded-r-md flex items-center justify-center transition-colors"
+                            title="Remove responsibility tag"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
+                        </div>
+                      )
+                    )}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        addListItem('responsibilityTagOptions', 'New Responsibility Area')
+                      }
+                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#16A34A] border border-[#16A34A] hover:bg-emerald-50 rounded-md transition-colors"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      Add responsibility tag
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="flex justify-end pt-3 border-t border-slate-100">

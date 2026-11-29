@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
+  Award,
+  Briefcase,
   CheckCircle2,
   Clock,
   Download,
@@ -355,6 +357,51 @@ export function ApplicantDashboardView({
                       <span className="text-slate-500 block">Permanent Address</span>
                       <span className="text-slate-800">{app.permanentAddress}</span>
                     </div>
+
+                    {app.workExperiences && app.workExperiences.length > 0 && (
+                      <div className="sm:col-span-2 pt-3 border-t border-slate-100 space-y-2.5">
+                        <div className="flex items-center gap-1.5 font-semibold text-slate-800">
+                          <Briefcase className="w-3.5 h-3.5 text-[#00897B]" />
+                          <span>Work Experience & Achievements ({app.workExperiences.length})</span>
+                        </div>
+                        <div className="space-y-2">
+                          {app.workExperiences.map((we, idx) => (
+                            <div
+                              key={we.id || idx}
+                              className="p-3 rounded-md border border-slate-200 bg-slate-50/70 space-y-1.5"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="font-semibold text-slate-900">
+                                  {idx + 1}. {we.designation} — {we.organization}
+                                </span>
+                                <span className="font-mono-tabular text-[11px] text-slate-500">
+                                  {we.durationYears} yrs
+                                  {we.startDate &&
+                                    ` (${we.startDate} – ${we.currentlyWorking ? 'Present' : we.endDate || 'N/A'})`}
+                                </span>
+                              </div>
+                              {we.responsibilityTags && we.responsibilityTags.length > 0 && (
+                                <div className="text-[11px] text-slate-600">
+                                  {we.responsibilityTags.join(' · ')}
+                                </div>
+                              )}
+                              {we.responsibilities && (
+                                <p className="text-[11px] text-slate-700">{we.responsibilities}</p>
+                              )}
+                              {we.hasAchievement && (
+                                <div className="flex items-start gap-1.5 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-2.5 py-1.5">
+                                  <Award className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" />
+                                  <div>
+                                    <strong>{we.achievementType || 'Achievement'}: </strong>
+                                    <span>{we.achievementDetails}</span>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   {/* Files & Status History */}

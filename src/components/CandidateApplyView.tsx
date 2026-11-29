@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
+  Award,
+  Briefcase,
   Building2,
   Calendar,
   CheckCircle2,
@@ -9,7 +11,9 @@ import {
   FileText,
   GraduationCap,
   Lock,
+  Plus,
   Printer,
+  Trash2,
   Upload,
   UserCheck,
   X,
@@ -20,6 +24,7 @@ import type {
   JobApplication,
   MasterData,
   UploadedFileMeta,
+  WorkExperienceItem,
 } from '../types';
 import { SearchableSelect } from './SearchableSelect';
 import { CircularStatusBadge } from './StatusBadge';
@@ -104,6 +109,7 @@ export function CandidateApplyView({
   const [skills, setSkills] = useState<string[]>([]);
   const [experience, setExperience] = useState('');
   const [experienceYears, setExperienceYears] = useState('0');
+  const [workExperiences, setWorkExperiences] = useState<WorkExperienceItem[]>([]);
 
   const [expectedSalary, setExpectedSalary] = useState('');
   const [noticePeriod, setNoticePeriod] = useState('Immediate');
@@ -160,6 +166,7 @@ export function CandidateApplyView({
       setSkills(editingApplication.skills || []);
       setExperience(editingApplication.experience);
       setExperienceYears(String(editingApplication.experienceYears ?? 0));
+      setWorkExperiences(editingApplication.workExperiences || []);
       setExpectedSalary(
         editingApplication.expectedSalary != null
           ? String(editingApplication.expectedSalary)
@@ -247,6 +254,117 @@ export function CandidateApplyView({
     setDepartment('');
   };
 
+  const createEmptyWorkExp = (): WorkExperienceItem => ({
+    id: `we-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    organization: '',
+    designation: '',
+    durationYears: 1,
+    startDate: '',
+    endDate: '',
+    currentlyWorking: false,
+    responsibilityTags: [],
+    responsibilities: '',
+    hasAchievement: false,
+    achievementType: '',
+    achievementDetails: '',
+  });
+
+  const syncTotalExperienceFromList = (list: WorkExperienceItem[]) => {
+    if (list.length === 0) {
+      setExperienceYears('0');
+      return;
+    }
+    const total = list.reduce((sum, item) => sum + (Number(item.durationYears) || 0), 0);
+    setExperienceYears(String(Number(total.toFixed(1))));
+    if (!experience && circular?.experienceOptions?.length) {
+      if (total <= 0) setExperience(circular.experienceOptions[0] || '');
+      else if (total < 1.5 && circular.experienceOptions[1]) setExperience(circular.experienceOptions[1]);
+      else if (total < 2.5 && circular.experienceOptions[2]) setExperience(circular.experienceOptions[2]);
+      else setExperience(circular.experienceOptions[circular.experienceOptions.length - 1] || '');
+    }
+  };
+
+  const handleSetJobCount = (count: number) => {
+    setWorkExperiences((prev) => {
+      let next: WorkExperienceItem[];
+      if (count <= 0) {
+        next = [];
+      } else if (count <= prev.length) {
+        next = prev.slice(0, count);
+      } else {
+        const extra = Array.from({ length: count - prev.length }, () => createEmptyWorkExp());
+        next = [...prev, ...extra];
+      }
+      syncTotalExperienceFromList(next);
+      return next;
+    });
+  };
+
+  const handleAddWorkExperience = () => {
+    setWorkExperiences((prev) => {
+      const next = [...prev, createEmptyWorkExp()];
+      syncTotalExperienceFromList(next);
+      return next;
+    });
+  };
+
+  const handleRemoveWorkExperience = (id: string) => {
+    setWorkExperiences((prev) => {
+      const next = prev.filter((item) => item.id !== id);
+      syncTotalExperienceFromList(next);
+      return next;
+    });
+  };
+
+  const computeMonthsDurationYears = (startDate?: string, endDate?: string, current?: boolean): number | null => {
+    if (!startDate) return null;
+    const [sy, sm] = startDate.split('-').map(Number);
+    if (!sy || !sm) return null;
+    let ey: number;
+    let em: number;
+    if (current) {
+      const now = new Date();
+      ey = now.getFullYear();
+      em = now.getMonth() + 1;
+    } else if (endDate) {
+      const parts = endDate.split('-').map(Number);
+      ey = parts[0];
+      em = parts[1];
+    } else {
+      return null;
+    }
+    if (!ey || !em) return null;
+    const months = Math.max(1, (ey - sy) * 12 + (em - sm) + 1);
+    return Number((months / 12).toFixed(1));
+  };
+
+  const updateWorkExperienceItem = (id: string, patch: Partial<WorkExperienceItem>) => {
+    setWorkExperiences((prev) => {
+      const next = prev.map((item) => {
+        if (item.id !== id) return item;
+        const merged = { ...item, ...patch };
+        if ('startDate' in patch || 'endDate' in patch || 'currentlyWorking' in patch) {
+          const calc = computeMonthsDurationYears(
+            merged.startDate,
+            merged.endDate,
+            merged.currentlyWorking
+          );
+          if (calc !== null) merged.durationYears = calc;
+        }
+        return merged;
+      });
+      if (
+        'durationYears' in patch ||
+        'startDate' in patch ||
+        'endDate' in patch ||
+        'currentlyWorking' in patch
+      ) {
+        syncTotalExperienceFromList(next);
+      }
+      return next;
+    });
+  };
+
   const handlePhotoUpload = async (file: File | undefined) => {
     if (!file) return;
     if (file.size > 500 * 1024) {
@@ -312,6 +430,7 @@ export function CandidateApplyView({
     setSkills([]);
     setExperience('');
     setExperienceYears('0');
+    setWorkExperiences([]);
     setExpectedSalary('');
     setNoticePeriod('Immediate');
     setContactNumber('');
@@ -363,6 +482,19 @@ export function CandidateApplyView({
       return setError("Master's CGPA must be between 0.00 and 4.00.");
     }
     if (!experience) return setError('Please select your Experience.');
+    for (let i = 0; i < workExperiences.length; i++) {
+      const we = workExperiences[i];
+      if (!we.organization.trim() || !we.designation.trim()) {
+        return setError(
+          `Please enter Organization and Designation for Experience #${i + 1} (or remove it).`
+        );
+      }
+      if (we.hasAchievement && !we.achievementType && !we.achievementDetails.trim()) {
+        return setError(
+          `Please select an Achievement Type or describe the special recognition for Experience #${i + 1}.`
+        );
+      }
+    }
     if (!contactNumber.trim()) return setError('Please enter your Contact number.');
     if (!presentAddress.trim()) return setError('Please enter your Present Address.');
     if (!permanentAddress.trim()) return setError('Please enter your Permanent Address.');
@@ -417,6 +549,14 @@ export function CandidateApplyView({
         skills,
         experience,
         experienceYears: Math.max(0, parseFloat(experienceYears) || 0),
+        workExperiences: workExperiences.map((we) => ({
+          ...we,
+          organization: we.organization.trim(),
+          designation: we.designation.trim(),
+          responsibilities: we.responsibilities.trim(),
+          achievementDetails: we.hasAchievement ? we.achievementDetails.trim() : '',
+          achievementType: we.hasAchievement ? we.achievementType : '',
+        })),
         expectedSalary: expectedSalary ? parseInt(expectedSalary, 10) : null,
         noticePeriod,
         contactNumber: contactNumber.trim(),
@@ -1213,6 +1353,306 @@ export function CandidateApplyView({
                       className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#00897B]/25 focus:border-[#00897B]"
                     />
                   </div>
+
+                  {/* Dynamic Multi-Job Experience, Responsibilities & Achievements Builder */}
+                  {circular.enableDetailedExperience !== false && (
+                    <div className="md:col-span-2 bg-slate-50/70 border border-slate-200/80 rounded-md p-4 space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <Briefcase className="w-4 h-4 text-[#00897B]" />
+                            <h4 className="text-sm font-bold text-slate-900">
+                              Previous Job Experiences, Responsibilities & Achievements
+                            </h4>
+                          </div>
+                          <p className="text-[11px] text-slate-600 mt-0.5">
+                            Select how many organizations you worked at (1, 2, 3...) or add entries to list your role, responsibilities, and any special awards/achievements.
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {[0, 1, 2, 3].map((cnt) => (
+                            <button
+                              key={cnt}
+                              type="button"
+                              onClick={() => handleSetJobCount(cnt)}
+                              className={`px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+                                workExperiences.length === cnt
+                                  ? 'bg-[#00897B] text-white border-[#00897B]'
+                                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                              }`}
+                            >
+                              {cnt === 0 ? '0 (Fresher)' : `${cnt} ${cnt === 1 ? 'Job' : 'Jobs'}`}
+                            </button>
+                          ))}
+                          <button
+                            type="button"
+                            onClick={handleAddWorkExperience}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#00796B] bg-white border border-[#00897B] hover:bg-[#00897B]/5 rounded-md transition-colors whitespace-nowrap shrink-0"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            Add Experience #{workExperiences.length + 1}
+                          </button>
+                        </div>
+                      </div>
+
+                      {workExperiences.length === 0 ? (
+                        <div className="bg-white border border-dashed border-slate-300 rounded-md p-4 text-center text-xs text-slate-500">
+                          No prior job experiences added. If you have work experience, click <strong>1 Job</strong>, <strong>2 Jobs</strong>, or <strong>+ Add Experience</strong> above.
+                        </div>
+                      ) : (
+                        <div className="space-y-4">
+                          {workExperiences.map((we, idx) => {
+                            const achievementOpts =
+                              circular.achievementTypeOptions?.length
+                                ? circular.achievementTypeOptions
+                                : masterData.defaultAchievementTypes;
+                            const respTags =
+                              circular.responsibilityTagOptions?.length
+                                ? circular.responsibilityTagOptions
+                                : masterData.defaultResponsibilityTags;
+
+                            return (
+                              <div
+                                key={we.id}
+                                className="bg-white border border-slate-200 rounded-md p-4 space-y-3.5"
+                              >
+                                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                                  <div className="flex items-center gap-2">
+                                    <span className="w-6 h-6 rounded-full bg-[#00897B]/10 text-[#00796B] text-xs font-bold flex items-center justify-center tabular-nums">
+                                      {idx + 1}
+                                    </span>
+                                    <span className="text-xs font-bold text-slate-900">
+                                      Job Experience #{idx + 1}
+                                    </span>
+                                    {we.hasAchievement && (
+                                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700">
+                                        <Award className="w-3.5 h-3.5" />
+                                        Achievement Recorded
+                                      </span>
+                                    )}
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemoveWorkExperience(we.id)}
+                                    className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-rose-600 hover:bg-rose-50 rounded"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                    Remove
+                                  </button>
+                                </div>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                  <div className="sm:col-span-2">
+                                    <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                                      Organization / Institution Name <span className="text-rose-500">*</span>
+                                    </label>
+                                    <input
+                                      type="text"
+                                      value={we.organization}
+                                      onChange={(e) =>
+                                        updateWorkExperienceItem(we.id, { organization: e.target.value })
+                                      }
+                                      placeholder="e.g. Dhaka Residential Model College"
+                                      className="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#00897B]"
+                                    />
+                                  </div>
+
+                                  <div className="sm:col-span-2">
+                                    <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                                      Designation / Role <span className="text-rose-500">*</span>
+                                    </label>
+                                    <input
+                                      type="text"
+                                      value={we.designation}
+                                      onChange={(e) =>
+                                        updateWorkExperienceItem(we.id, { designation: e.target.value })
+                                      }
+                                      placeholder="e.g. Senior Lecturer / Software Coordinator"
+                                      className="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#00897B]"
+                                    />
+                                  </div>
+
+                                  <div>
+                                    <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                                      From (Month)
+                                    </label>
+                                    <input
+                                      type="month"
+                                      value={we.startDate || ''}
+                                      onChange={(e) =>
+                                        updateWorkExperienceItem(we.id, { startDate: e.target.value })
+                                      }
+                                      className="w-full px-2.5 py-1.5 text-xs font-mono-tabular bg-white border border-slate-300 rounded-md"
+                                    />
+                                  </div>
+
+                                  <div>
+                                    <div className="flex items-center justify-between mb-1">
+                                      <label className="block text-[11px] font-medium text-slate-700">
+                                        To (Month)
+                                      </label>
+                                      <label className="inline-flex items-center gap-1 text-[11px] text-slate-600 cursor-pointer">
+                                        <input
+                                          type="checkbox"
+                                          checked={Boolean(we.currentlyWorking)}
+                                          onChange={(e) =>
+                                            updateWorkExperienceItem(we.id, {
+                                              currentlyWorking: e.target.checked,
+                                              endDate: e.target.checked ? '' : we.endDate,
+                                            })
+                                          }
+                                          className="rounded border-slate-300 text-[#00897B]"
+                                        />
+                                        Present
+                                      </label>
+                                    </div>
+                                    <input
+                                      type="month"
+                                      disabled={Boolean(we.currentlyWorking)}
+                                      value={we.currentlyWorking ? '' : we.endDate || ''}
+                                      onChange={(e) =>
+                                        updateWorkExperienceItem(we.id, { endDate: e.target.value })
+                                      }
+                                      className="w-full px-2.5 py-1.5 text-xs font-mono-tabular bg-white border border-slate-300 rounded-md disabled:bg-slate-100"
+                                    />
+                                  </div>
+
+                                  <div>
+                                    <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                                      Duration (Years)
+                                    </label>
+                                    <input
+                                      type="number"
+                                      step="0.5"
+                                      min="0"
+                                      max="40"
+                                      value={we.durationYears}
+                                      onChange={(e) =>
+                                        updateWorkExperienceItem(we.id, {
+                                          durationYears: Math.max(0, parseFloat(e.target.value) || 0),
+                                        })
+                                      }
+                                      className="w-full px-2.5 py-1.5 text-xs font-mono-tabular bg-white border border-slate-300 rounded-md"
+                                    />
+                                  </div>
+                                </div>
+
+                                {/* Key Responsibilities */}
+                                <div className="space-y-2">
+                                  <label className="block text-[11px] font-semibold text-slate-700">
+                                    Key Responsibilities (মূল দায়িত্বসমূহ)
+                                  </label>
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {respTags.map((tag) => {
+                                      const active = (we.responsibilityTags || []).includes(tag);
+                                      return (
+                                        <button
+                                          key={tag}
+                                          type="button"
+                                          onClick={() => {
+                                            const nextTags = active
+                                              ? we.responsibilityTags.filter((t) => t !== tag)
+                                              : [...(we.responsibilityTags || []), tag];
+                                            updateWorkExperienceItem(we.id, {
+                                              responsibilityTags: nextTags,
+                                            });
+                                          }}
+                                          className={`px-2.5 py-1 text-[11px] rounded-md border transition-colors whitespace-nowrap shrink-0 ${
+                                            active
+                                              ? 'bg-[#00897B]/10 border-[#00897B] text-[#00796B] font-medium'
+                                              : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                                          }`}
+                                        >
+                                          {tag}
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                  <textarea
+                                    rows={2}
+                                    value={we.responsibilities}
+                                    onChange={(e) =>
+                                      updateWorkExperienceItem(we.id, {
+                                        responsibilities: e.target.value,
+                                      })
+                                    }
+                                    placeholder="Briefly describe your main responsibilities and daily duties in this role..."
+                                    className="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#00897B]"
+                                  />
+                                </div>
+
+                                {/* Special Achievement / Recognition Section */}
+                                <div className="pt-2 border-t border-slate-100 space-y-2.5">
+                                  <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-800">
+                                    <input
+                                      type="checkbox"
+                                      checked={we.hasAchievement}
+                                      onChange={(e) =>
+                                        updateWorkExperienceItem(we.id, {
+                                          hasAchievement: e.target.checked,
+                                          achievementType:
+                                            e.target.checked && !we.achievementType
+                                              ? achievementOpts[0] || ''
+                                              : we.achievementType,
+                                        })
+                                      }
+                                      className="rounded border-slate-300 text-[#00897B]"
+                                    />
+                                    <span>
+                                      এই চাকরিতে বিশেষ কোনো অ্যাচিভমেন্ট / অ্যাওয়ার্ড / প্রমোশন বা স্বীকৃতি ছিল কি? (Did you earn any special achievement or recognition here?)
+                                    </span>
+                                  </label>
+
+                                  {we.hasAchievement && (
+                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-md bg-amber-50/60 border border-amber-200">
+                                      <div>
+                                        <label className="block text-[11px] font-medium text-amber-900 mb-1">
+                                          Achievement Category
+                                        </label>
+                                        <select
+                                          value={we.achievementType}
+                                          onChange={(e) =>
+                                            updateWorkExperienceItem(we.id, {
+                                              achievementType: e.target.value,
+                                            })
+                                          }
+                                          className="w-full px-2.5 py-1.5 text-xs bg-white border border-amber-300 rounded-md"
+                                        >
+                                          <option value="">Select Category</option>
+                                          {achievementOpts.map((opt) => (
+                                            <option key={opt} value={opt}>
+                                              {opt}
+                                            </option>
+                                          ))}
+                                        </select>
+                                      </div>
+                                      <div className="sm:col-span-2">
+                                        <label className="block text-[11px] font-medium text-amber-900 mb-1">
+                                          What did you achieve or receive?
+                                        </label>
+                                        <input
+                                          type="text"
+                                          value={we.achievementDetails}
+                                          onChange={(e) =>
+                                            updateWorkExperienceItem(we.id, {
+                                              achievementDetails: e.target.value,
+                                            })
+                                          }
+                                          placeholder="e.g. Best Teacher Award 2025, 15% performance increment, promoted within 1 year..."
+                                          className="w-full px-3 py-1.5 text-xs bg-white border border-amber-300 rounded-md"
+                                        />
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             </section>

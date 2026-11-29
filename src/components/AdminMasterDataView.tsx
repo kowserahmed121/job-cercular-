@@ -29,6 +29,14 @@ export function AdminMasterDataView({
   // Branches editing
   const [branches, setBranches] = useState<string[]>(masterData.allBranches);
   const [newBranch, setNewBranch] = useState('');
+  const [achievementTypes, setAchievementTypes] = useState<string[]>(
+    masterData.defaultAchievementTypes || []
+  );
+  const [newAchievementType, setNewAchievementType] = useState('');
+  const [responsibilityTags, setResponsibilityTags] = useState<string[]>(
+    masterData.defaultResponsibilityTags || []
+  );
+  const [newRespTag, setNewRespTag] = useState('');
   const [savedToast, setSavedToast] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -108,6 +116,15 @@ export function AdminMasterDataView({
     });
     await onRefresh();
     showToast('Master branches updated.');
+  };
+
+  const handleSaveExperienceCatalog = async () => {
+    await api.updateMasterData({
+      defaultAchievementTypes: achievementTypes.map((a) => a.trim()).filter(Boolean),
+      defaultResponsibilityTags: responsibilityTags.map((r) => r.trim()).filter(Boolean),
+    });
+    await onRefresh();
+    showToast('Default achievement categories & responsibility tags saved.');
   };
 
   return (
@@ -362,6 +379,124 @@ export function AdminMasterDataView({
             <Plus className="w-3.5 h-3.5" />
             Add Branch
           </button>
+        </div>
+      </div>
+
+      {/* Default Achievement Categories & Responsibility Tags */}
+      <div className="bg-white rounded-lg border border-slate-200 shadow-xs p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-sm font-bold text-slate-900">
+              Default Achievement Categories & Responsibility Tags
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Master defaults used when creating new circulars and filtering candidates by job achievements or responsibilities.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleSaveExperienceCatalog}
+            className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-[#16A34A] hover:bg-[#15803D] rounded-md"
+          >
+            <Save className="w-3.5 h-3.5" />
+            Save Defaults
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-2">
+            <div className="text-xs font-bold text-slate-800">Achievement Categories</div>
+            {achievementTypes.map((item, idx) => (
+              <div key={idx} className="flex items-stretch">
+                <input
+                  type="text"
+                  value={item}
+                  onChange={(e) => {
+                    const copy = [...achievementTypes];
+                    copy[idx] = e.target.value;
+                    setAchievementTypes(copy);
+                  }}
+                  className="flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-l-md focus:outline-none focus:border-[#00897B]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setAchievementTypes(achievementTypes.filter((_, i) => i !== idx))}
+                  className="px-2.5 bg-[#DC2626] hover:bg-red-700 text-white rounded-r-md"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ))}
+            <div className="flex items-center gap-2 pt-1">
+              <input
+                type="text"
+                value={newAchievementType}
+                onChange={(e) => setNewAchievementType(e.target.value)}
+                placeholder="New achievement category..."
+                className="flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-md"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  if (!newAchievementType.trim()) return;
+                  setAchievementTypes([...achievementTypes, newAchievementType.trim()]);
+                  setNewAchievementType('');
+                }}
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#16A34A] border border-[#16A34A] hover:bg-emerald-50 rounded-md"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Add
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className="text-xs font-bold text-slate-800">Responsibility Tags</div>
+            {responsibilityTags.map((item, idx) => (
+              <div key={idx} className="flex items-stretch">
+                <input
+                  type="text"
+                  value={item}
+                  onChange={(e) => {
+                    const copy = [...responsibilityTags];
+                    copy[idx] = e.target.value;
+                    setResponsibilityTags(copy);
+                  }}
+                  className="flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-l-md focus:outline-none focus:border-[#00897B]"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setResponsibilityTags(responsibilityTags.filter((_, i) => i !== idx))
+                  }
+                  className="px-2.5 bg-[#DC2626] hover:bg-red-700 text-white rounded-r-md"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ))}
+            <div className="flex items-center gap-2 pt-1">
+              <input
+                type="text"
+                value={newRespTag}
+                onChange={(e) => setNewRespTag(e.target.value)}
+                placeholder="New responsibility tag..."
+                className="flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-md"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  if (!newRespTag.trim()) return;
+                  setResponsibilityTags([...responsibilityTags, newRespTag.trim()]);
+                  setNewRespTag('');
+                }}
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#16A34A] border border-[#16A34A] hover:bg-emerald-50 rounded-md"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Add
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

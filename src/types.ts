@@ -19,6 +19,22 @@ export interface AcademicExamRecord {
   divisionOrGrade?: string;
 }
 
+export interface WorkExperienceItem {
+  id: string;
+  organization: string;
+  designation: string;
+  departmentOrSubject?: string;
+  durationYears: number;
+  startDate?: string; // YYYY-MM
+  endDate?: string; // YYYY-MM
+  currentlyWorking?: boolean;
+  responsibilityTags: string[];
+  responsibilities: string;
+  hasAchievement: boolean;
+  achievementType: string;
+  achievementDetails: string;
+}
+
 export interface JobPost {
   id: string;
   name: string;
@@ -49,6 +65,9 @@ export interface Circular {
   experienceOptions: string[];
   jobCategories: string[];
   skillOptions?: string[];
+  achievementTypeOptions?: string[];
+  responsibilityTagOptions?: string[];
+  enableDetailedExperience?: boolean;
   posts: JobPost[];
   createdAt: string;
   updatedAt: string;
@@ -109,6 +128,7 @@ export interface JobApplication {
   skills: string[];
   experience: string;
   experienceYears: number;
+  workExperiences: WorkExperienceItem[];
 
   // Logistics & Screening
   expectedSalary: number | null;
@@ -136,6 +156,8 @@ export interface MasterData {
   defaultExperienceOptions: string[];
   defaultJobCategories: string[];
   defaultSkillOptions: string[];
+  defaultAchievementTypes: string[];
+  defaultResponsibilityTags: string[];
   educationBoards: string[];
   districts: string[];
   institutions: InstitutionEntry[];

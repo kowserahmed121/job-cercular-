@@ -188,6 +188,10 @@ async function startServer() {
       minAge: q.minAge,
       maxAge: q.maxAge,
       maxExpectedSalary: q.maxExpectedSalary,
+      minJobsCount: q.minJobsCount,
+      hasAchievement: q.hasAchievement,
+      achievementType: q.achievementType,
+      responsibilityTag: q.responsibilityTag,
       sortBy: q.sortBy,
       sortOrder: q.sortOrder === 'asc' ? 'asc' : 'desc',
     });
