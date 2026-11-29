@@ -6,8 +6,10 @@ import { createServer as createViteServer } from 'vite';
 import { dbStore } from './server/store.ts';
 import type { ApplicationStatus, UploadedFileMeta } from './src/types.ts';
 
-const PORT = 3000;
-const UPLOADS_DIR = path.resolve(process.cwd(), 'uploads');
+const PORT = Number(process.env.PORT) || 3000;
+const UPLOADS_DIR = process.env.UPLOAD_DIR
+  ? path.resolve(process.env.UPLOAD_DIR)
+  : path.resolve(process.cwd(), 'uploads');
 if (!fs.existsSync(UPLOADS_DIR)) {
   fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
@@ -49,6 +51,18 @@ const uploadCv = multer({
 
 async function startServer() {
   const app = express();
+  const corsOrigin = process.env.CORS_ORIGIN;
+  if (corsOrigin) {
+    app.use((req, res, next) => {
+      res.header('Access-Control-Allow-Origin', corsOrigin);
+      res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+      res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+      if (req.method === 'OPTIONS') {
+        return res.sendStatus(204);
+      }
+      next();
+    });
+  }
   app.use(express.json({ limit: '5mb' }));
   app.use('/uploads', express.static(UPLOADS_DIR));
 
@@ -260,6 +274,7 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
+    app.use('/job-cercular-', express.static(distDir));
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distDir, 'index.html'));

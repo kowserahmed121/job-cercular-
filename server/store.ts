@@ -26,7 +26,9 @@ interface DatabaseSchema {
   sequenceCounter: number;
 }
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const DATA_DIR = process.env.DATA_DIR
+  ? path.resolve(process.env.DATA_DIR)
+  : path.resolve(process.cwd(), 'data');
 const DB_PATH = path.join(DATA_DIR, 'database.json');
 
 export function computeAge(dob: string): number | null {

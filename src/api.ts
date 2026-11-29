@@ -12,6 +12,12 @@ import { localFallbackApi } from './localFallbackApi';
 
 let useStaticFallback = false;
 
+const API_BASE = ((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+
+function resolveApiUrl(path: string): string {
+  return API_BASE ? `${API_BASE}${path}` : path;
+}
+
 function isStaticHostFallbackResponse(res: Response): boolean {
   if ([404, 405, 501, 502, 503].includes(res.status)) {
     return true;
@@ -33,7 +39,7 @@ async function requestWithFallback<T>(
   }
 
   try {
-    const res = await fetch(url, {
+    const res = await fetch(resolveApiUrl(url), {
       headers: {
         'Content-Type': 'application/json',
         ...(options?.headers || {}),
@@ -147,7 +153,7 @@ export const api = {
     try {
       const formData = new FormData();
       formData.append('file', file);
-      const res = await fetch(`/api/upload/${type}`, {
+      const res = await fetch(resolveApiUrl(`/api/upload/${type}`), {
         method: 'POST',
         body: formData,
       });
@@ -161,7 +167,11 @@ export const api = {
       if (!res.ok) {
         throw new Error(data.error || 'Upload failed');
       }
-      return data as UploadedFileMeta;
+      const meta = data as UploadedFileMeta;
+      if (API_BASE && meta.url.startsWith('/')) {
+        meta.url = `${API_BASE}${meta.url}`;
+      }
+      return meta;
     } catch (err) {
       if (err instanceof TypeError) {
         useStaticFallback = true;
