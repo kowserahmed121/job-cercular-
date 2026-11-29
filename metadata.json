@@ -1,0 +1,8 @@
+{
+  "name": "Recruitment & Circular Portal",
+  "description": "Dynamic job circular management, UGC university cascading recruitment form, applicant status dashboard, and multi-criteria filtering console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
