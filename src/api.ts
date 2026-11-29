@@ -8,82 +8,167 @@ import type {
   MasterData,
   UploadedFileMeta,
 } from './types';
+import { localFallbackApi } from './localFallbackApi';
 
-async function request<T>(url: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(options?.headers || {}),
-    },
-    ...options,
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data.error || `Request failed (${res.status})`);
+let useStaticFallback = false;
+
+function isStaticHostFallbackResponse(res: Response): boolean {
+  if ([404, 405, 501, 502, 503].includes(res.status)) {
+    return true;
   }
-  return data as T;
+  const contentType = res.headers.get('content-type') || '';
+  if (res.ok && !contentType.toLowerCase().includes('application/json')) {
+    return true;
+  }
+  return false;
+}
+
+async function requestWithFallback<T>(
+  url: string,
+  options: RequestInit | undefined,
+  fallbackFn: () => Promise<T>
+): Promise<T> {
+  if (useStaticFallback) {
+    return fallbackFn();
+  }
+
+  try {
+    const res = await fetch(url, {
+      headers: {
+        'Content-Type': 'application/json',
+        ...(options?.headers || {}),
+      },
+      ...options,
+    });
+
+    if (isStaticHostFallbackResponse(res)) {
+      useStaticFallback = true;
+      return fallbackFn();
+    }
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.error || `Request failed (${res.status})`);
+    }
+    return data as T;
+  } catch (err) {
+    if (err instanceof TypeError) {
+      useStaticFallback = true;
+      return fallbackFn();
+    }
+    throw err;
+  }
 }
 
 export const api = {
-  getBootstrap: () => request<BootstrapResponse>('/api/bootstrap'),
+  getBootstrap: () =>
+    requestWithFallback<BootstrapResponse>(
+      '/api/bootstrap',
+      undefined,
+      () => localFallbackApi.getBootstrap()
+    ),
 
   createCircular: (payload: Partial<Circular>) =>
-    request<Circular>('/api/circulars', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
+    requestWithFallback<Circular>(
+      '/api/circulars',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+      () => localFallbackApi.createCircular(payload)
+    ),
 
   updateCircular: (id: string, payload: Partial<Circular>) =>
-    request<Circular>(`/api/circulars/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(payload),
-    }),
+    requestWithFallback<Circular>(
+      `/api/circulars/${id}`,
+      {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      },
+      () => localFallbackApi.updateCircular(id, payload)
+    ),
 
   duplicateCircular: (id: string) =>
-    request<Circular>(`/api/circulars/${id}/duplicate`, {
-      method: 'POST',
-    }),
+    requestWithFallback<Circular>(
+      `/api/circulars/${id}/duplicate`,
+      { method: 'POST' },
+      () => localFallbackApi.duplicateCircular(id)
+    ),
 
   deleteCircular: (id: string) =>
-    request<{ ok: boolean }>(`/api/circulars/${id}`, {
-      method: 'DELETE',
-    }),
+    requestWithFallback<{ ok: boolean }>(
+      `/api/circulars/${id}`,
+      { method: 'DELETE' },
+      () => localFallbackApi.deleteCircular(id)
+    ),
 
   addPost: (circularId: string, payload: Omit<JobPost, 'id'>) =>
-    request<JobPost>(`/api/circulars/${circularId}/posts`, {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
+    requestWithFallback<JobPost>(
+      `/api/circulars/${circularId}/posts`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+      () => localFallbackApi.addPost(circularId, payload)
+    ),
 
   updatePost: (circularId: string, postId: string, payload: Partial<JobPost>) =>
-    request<JobPost>(`/api/circulars/${circularId}/posts/${postId}`, {
-      method: 'PUT',
-      body: JSON.stringify(payload),
-    }),
+    requestWithFallback<JobPost>(
+      `/api/circulars/${circularId}/posts/${postId}`,
+      {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      },
+      () => localFallbackApi.updatePost(circularId, postId, payload)
+    ),
 
   deletePost: (circularId: string, postId: string) =>
-    request<{ ok: boolean }>(`/api/circulars/${circularId}/posts/${postId}`, {
-      method: 'DELETE',
-    }),
+    requestWithFallback<{ ok: boolean }>(
+      `/api/circulars/${circularId}/posts/${postId}`,
+      { method: 'DELETE' },
+      () => localFallbackApi.deletePost(circularId, postId)
+    ),
 
   updateMasterData: (payload: Partial<MasterData>) =>
-    request<MasterData>('/api/master-data', {
-      method: 'PUT',
-      body: JSON.stringify(payload),
-    }),
+    requestWithFallback<MasterData>(
+      '/api/master-data',
+      {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      },
+      () => localFallbackApi.updateMasterData(payload)
+    ),
 
   uploadFile: async (type: 'photo' | 'cv', file: File): Promise<UploadedFileMeta> => {
-    const formData = new FormData();
-    formData.append('file', file);
-    const res = await fetch(`/api/upload/${type}`, {
-      method: 'POST',
-      body: formData,
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw new Error(data.error || 'Upload failed');
+    if (useStaticFallback) {
+      return localFallbackApi.uploadFile(type, file);
     }
-    return data as UploadedFileMeta;
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await fetch(`/api/upload/${type}`, {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (isStaticHostFallbackResponse(res)) {
+        useStaticFallback = true;
+        return localFallbackApi.uploadFile(type, file);
+      }
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'Upload failed');
+      }
+      return data as UploadedFileMeta;
+    } catch (err) {
+      if (err instanceof TypeError) {
+        useStaticFallback = true;
+        return localFallbackApi.uploadFile(type, file);
+      }
+      throw err;
+    }
   },
 
   queryApplications: (params: Record<string, string>) => {
@@ -91,12 +176,18 @@ export const api = {
     Object.entries(params).forEach(([k, v]) => {
       if (v !== undefined && v !== '') qs.set(k, v);
     });
-    return request<ApplicationsQueryResponse>(`/api/applications?${qs.toString()}`);
+    return requestWithFallback<ApplicationsQueryResponse>(
+      `/api/applications?${qs.toString()}`,
+      undefined,
+      () => localFallbackApi.queryApplications(params)
+    );
   },
 
   lookupApplications: (q: string) =>
-    request<{ applications: JobApplication[] }>(
-      `/api/applications/lookup?q=${encodeURIComponent(q)}`
+    requestWithFallback<{ applications: JobApplication[] }>(
+      `/api/applications/lookup?q=${encodeURIComponent(q)}`,
+      undefined,
+      () => localFallbackApi.lookupApplications(q)
     ),
 
   createApplication: (
@@ -112,20 +203,28 @@ export const api = {
       | 'updatedAt'
     >
   ) =>
-    request<JobApplication>('/api/applications', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
+    requestWithFallback<JobApplication>(
+      '/api/applications',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+      () => localFallbackApi.createApplication(payload)
+    ),
 
   updateApplication: (
     id: string,
     payload: Partial<JobApplication>,
     actor: 'applicant' | 'admin' = 'applicant'
   ) =>
-    request<JobApplication>(`/api/applications/${id}?actor=${actor}`, {
-      method: 'PUT',
-      body: JSON.stringify(payload),
-    }),
+    requestWithFallback<JobApplication>(
+      `/api/applications/${id}?actor=${actor}`,
+      {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      },
+      () => localFallbackApi.updateApplication(id, payload, actor)
+    ),
 
   updateApplicationStatus: (
     id: string,
@@ -133,23 +232,33 @@ export const api = {
     adminNote?: string,
     allowApplicantEdit?: boolean
   ) =>
-    request<JobApplication>(`/api/applications/${id}/status`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status, adminNote, allowApplicantEdit }),
-    }),
+    requestWithFallback<JobApplication>(
+      `/api/applications/${id}/status`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify({ status, adminNote, allowApplicantEdit }),
+      },
+      () => localFallbackApi.updateApplicationStatus(id, status, adminNote, allowApplicantEdit)
+    ),
 
   bulkUpdateApplicationStatus: (
     ids: string[],
     status: ApplicationStatus,
     adminNote?: string
   ) =>
-    request<{ ok: boolean; updatedCount: number }>('/api/applications/bulk-status', {
-      method: 'POST',
-      body: JSON.stringify({ ids, status, adminNote }),
-    }),
+    requestWithFallback<{ ok: boolean; updatedCount: number }>(
+      '/api/applications/bulk-status',
+      {
+        method: 'POST',
+        body: JSON.stringify({ ids, status, adminNote }),
+      },
+      () => localFallbackApi.bulkUpdateApplicationStatus(ids, status, adminNote)
+    ),
 
   deleteApplication: (id: string) =>
-    request<{ ok: boolean }>(`/api/applications/${id}`, {
-      method: 'DELETE',
-    }),
+    requestWithFallback<{ ok: boolean }>(
+      `/api/applications/${id}`,
+      { method: 'DELETE' },
+      () => localFallbackApi.deleteApplication(id)
+    ),
 };
